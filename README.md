@@ -5,20 +5,18 @@ checking the answer three different ways.
 
 ![the problem](marshmallows.png)
 
-**Answer: 506.** Three methods with different failure modes converged here, and two of
-them agree marshmallow-by-marshmallow, not just in total. So I feel pretty confident (99%+) that 506 is the answer.
+**Best estimate: 506.** The tuned watershed run and Cellpose gave the same total, and 498 of their 506 detections matched one-to-one within 15 px. That is agreement between two pipelines on the same image, not proof of an exact count.
 
 ![506 detections, threshold 175 / min_distance 14](overlay_506.png)
 
-| method | count | independent? |
+| Method | Count | What it tells us |
 | --- | --- | --- |
-| watershed, sweep as originally specified | 480.5, range [404, 507] | yah |
-| watershed, `min_distance` set to the measured half-diameter | 506 | yah |
-| careful hand count via `clicker.html` | 506 | **naw** — seeded from the detector |
-| Cellpose (`cellpose_count.py`) | 506 | yah |
+| Watershed, original parameter sweep | Median 480.5, range [404, 507] | Sensitivity to settings within one method |
+| Watershed, `min_distance` set to half the measured diameter | 506 | A geometry-guided setting for the same method |
+| Hand correction via `clicker.html` | 506 | Starts from the watershed detections, so this is not a blind hand count |
+| Cellpose (`cellpose_count.py`) | 506 | A separately run model on the same image, not ground truth |
 
-The original hand count of 484 was 22 low, which is the expected direction for a
-human counting ~500 densely packed identical objects.
+The initial hand count was 484, 22 below this estimate.
 
 ## The pipeline
 
@@ -110,7 +108,7 @@ marshmallows**. The watershed really doing the bulk of the work here.
 page that preloads the detector's markers, so you correct what the count already is rather than
 count from zero. A 6×4 grid with live per-cell tallies keeps you from losing your
 place and you press `D` to tick a cell done and `H` to hide markers and see the bare photo.
-It also every coordinate as CSV.
+It exports every coordinate as CSV.
 
 ```
 python build_clicker.py && open clicker.html
